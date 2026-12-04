@@ -47,6 +47,14 @@ describe JSON::LD::API do
     end
   end
 
+  context "when parsing JSON" do
+    it "passes only the MultiJson adapter on to the JSON parser" do
+      expect(MultiJson).to receive(:load).with(anything, adapter: :json_gem).and_call_original
+      described_class.new(StringIO.new(%({"@id": "http://example.com/a"})), nil,
+        adapter: :json_gem, compactArrays: true, ordered: false)
+    end
+  end
+
   context "Test Files" do
     %i[oj json_gem ok_json yajl].each do |adapter|
       context "with MultiJson adapter #{adapter.inspect}" do

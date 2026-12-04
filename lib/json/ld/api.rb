@@ -135,7 +135,7 @@ module JSON
 
           case remote_doc.document
           when String
-            mj_opts = options.keep_if { |k, v| k != :adapter || MUTLI_JSON_ADAPTERS.include?(v) }
+            mj_opts = options.keep_if { |k, v| k != :adapter || MUTLI_JSON_ADAPTERS.include?(v) }.slice(:adapter)
             MultiJson.load(remote_doc.document, **mj_opts)
           else
             # Already parsed
@@ -408,7 +408,7 @@ module JSON
             requestProfile: 'http://www.w3.org/ns/json-ld#frame',
                                           **options)
           if remote_doc.document.is_a?(String)
-            mj_opts = options.keep_if { |k, v| k != :adapter || MUTLI_JSON_ADAPTERS.include?(v) }
+            mj_opts = options.keep_if { |k, v| k != :adapter || MUTLI_JSON_ADAPTERS.include?(v) }.slice(:adapter)
             MultiJson.load(remote_doc.document, **mj_opts)
           else
             remote_doc.document
@@ -702,7 +702,7 @@ module JSON
               end
             else
               validate_input(remote_doc.document, url: remote_doc.documentUrl) if validate
-              mj_opts = options.keep_if { |k, v| k != :adapter || MUTLI_JSON_ADAPTERS.include?(v) }
+              mj_opts = options.keep_if { |k, v| k != :adapter || MUTLI_JSON_ADAPTERS.include?(v) }.slice(:adapter)
               MultiJson.load(remote_doc.document, **mj_opts)
             end
           end
@@ -767,7 +767,7 @@ module JSON
       SCRIPT_LOADERS = {
         'application/ld+json' => ->(content, url:, **options) do
             validate_input(content, url: url) if options[:validate]
-            mj_opts = options.keep_if { |k, v| k != :adapter || MUTLI_JSON_ADAPTERS.include?(v) }
+            mj_opts = options.keep_if { |k, v| k != :adapter || MUTLI_JSON_ADAPTERS.include?(v) }.slice(:adapter)
             MultiJson.load(content, **mj_opts)
           end
       }
@@ -899,6 +899,8 @@ module JSON
       # @option options [Object] :serializer_opts (JSON_STATE)
       def self.serializer(object, *_args, **options)
         serializer_opts = options.fetch(:serializer_opts, JSON_STATE)
+        # MultiJson reads options as a Hash, which JSON::State no longer acts like in json 3
+        serializer_opts = serializer_opts.to_h if serializer_opts.is_a?(JSON::State)
         MultiJson.dump(object, serializer_opts)
       end
 
